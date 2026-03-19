@@ -19,8 +19,19 @@ logger = logging.getLogger(__name__)
 resend.api_key = settings.API_RESEND
 
 def register_doctor_user(form):
-    doctor_group, _= Group.objects.get_or_create(name='Médico')
-    User.groups.add(doctor_group)
+    try:
+        with transaction.atomic():
+            doctor_group, _ = Group.objects.get_or_create(name='Médico')
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data["password1"])
+            user.is_active = True
+            update_user_metadata(user)
+            user.groups.add(doctor_group)
+            return (True, user, None)
+    except Exception as e:
+        error_message = f"Erro ao registrar usuário médico: {str(e)}"
+        logger.error(error_message, exc_info=True)
+        return (False, None, error_message)
 
 def update_user_metadata(user, request=None, update_session=False):
     if request and request.user.is_authenticated:
