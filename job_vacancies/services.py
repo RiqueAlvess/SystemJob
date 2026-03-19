@@ -1,22 +1,9 @@
 from django.db import transaction
-from django.contrib import messages
-from django.shortcuts import get_object_or_404, render, redirect, get_object_or_404
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from account.models import User
 from .models import Vaga, AvaliacaoVagaMedica, Candidatura, Conversa
-from datetime import timezone
-from django.views import View
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.urls import reverse_lazy
-from .forms import VagaForm
-
-
-class VagaPublicarView(LoginRequiredMixin, View):
-    def post(self, request, pk):
-        vaga = get_object_or_404(Vaga, pk=pk, empresa=request.user, status='aprovada')
-        vaga.publicar()  
-        messages.success(request, "Vaga publicada com sucesso!")
-        return redirect("job_vacancies:minhas_vagas")
 
 
 def criar_vaga(empresa_user: User, dados: dict) -> Vaga:

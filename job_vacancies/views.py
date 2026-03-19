@@ -43,7 +43,7 @@ class VagaDetailView(LoginRequiredMixin, View):
         vaga = get_object_or_404(Vaga, pk=pk)
 
         if request.user.tipo == 'empresa' and vaga.empresa != request.user:
-            messages.error(request, "Você não autorizado.")
+            messages.error(request, "Você não está autorizado.")
             return redirect("account:panel")
 
         candidaturas = vaga.candidaturas.select_related('pcd').prefetch_related('pcd__perfil_pcd__deficiencias') if request.user.tipo == 'empresa' else None
